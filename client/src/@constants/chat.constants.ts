@@ -2,6 +2,10 @@ export const MAX_MESSAGE_LENGTH = 2000;
 export const CHAT_QUERY_KEY = ['chat'] as const;
 export const CHAT_STREAM_CONTENT_TYPE = 'application/x-ndjson';
 export const TRANSCRIPT_STALE_TIME_MS = 15_000;
+export const REPLY_REVEAL_INTERVAL_MS = 28;
+export const REPLY_REVEAL_CHARS_PER_TICK = 4;
+export const REPLY_REVEAL_BACKLOG_TICKS = 50;
+export const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
 export const REPLY_UNAVAILABLE_MESSAGE =
   'We couldn’t send a reply right now. Please try again in a moment.';
 export const SUPPORT_TOPICS = [

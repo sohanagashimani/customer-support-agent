@@ -9,48 +9,59 @@ import { sessionQuery } from '../auth/auth.api';
 import { ChatComposer } from './ChatComposer';
 import { ChatWelcome } from './ChatWelcome';
 import { conversationQuery, historyQuery, sendMessage } from './chat.api';
+import { createReplyReveal } from './replyReveal';
+
+type ActiveReply = {
+  controller: AbortController;
+  showAll?: () => void;
+};
 
 export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
   const [draft, setDraft] = useState('');
   const [partialReply, setPartialReply] = useState('');
-  const activeReply = useRef<AbortController | null>(null);
+  const activeReply = useRef<ActiveReply | null>(null);
   const bottom = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const conversation = useQuery(conversationQuery(conversationId));
   const send = useMutation({
-    mutationFn: async ({
-      message,
-      controller,
-    }: {
-      message: string;
-      controller: AbortController;
-    }) => {
+    mutationFn: async ({ message, reply }: { message: string; reply: ActiveReply }) => {
+      const { signal } = reply.controller;
+      const reveal = createReplyReveal(text =>
+        setPartialReply(current => current + text),
+      );
+      signal.addEventListener('abort', reveal.cancel, { once: true });
       try {
-        return await sendMessage(message, {
+        const result = await sendMessage(message, {
           conversationId,
-          signal: controller.signal,
-          onDelta: text => setPartialReply(reply => reply + text),
+          signal,
+          onDelta: reveal.append,
         });
+        reply.showAll = reveal.showAll;
+        await reveal.drain();
+        return result;
       } catch (error) {
-        if (controller.signal.aborted) {
+        if (signal.aborted) {
           return undefined;
         }
         throw error;
+      } finally {
+        signal.removeEventListener('abort', reveal.cancel);
+        reveal.cancel();
       }
     },
-    onSuccess: async result => {
+    onSuccess: async (result, { reply }) => {
       if (!result || !queryClient.getQueryData(sessionQuery.queryKey)) {
         return;
       }
       queryClient.setQueryData(conversationQuery(result._id).queryKey, result);
       void queryClient.invalidateQueries({ queryKey: historyQuery.queryKey });
-      if (!conversationId) {
+      if (!conversationId && !reply.controller.signal.aborted) {
         await navigate({ to: '/chat/$id', params: { id: result._id } });
       }
     },
-    onSettled: (result, _error, { controller, message }) => {
-      if (activeReply.current === controller) {
+    onSettled: (result, _error, { reply, message }) => {
+      if (activeReply.current === reply) {
         activeReply.current = null;
         if (!result) {
           setDraft(draft => draft || message);
@@ -72,17 +83,26 @@ export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
     }
   }, [messages, partialReply, send.isPending]);
 
-  useEffect(() => () => activeReply.current?.abort(), []);
+  useEffect(() => () => activeReply.current?.controller.abort(), []);
 
   const submit = (message: string) => {
     if (activeReply.current) {
       return;
     }
-    const controller = new AbortController();
-    activeReply.current = controller;
+    const reply = { controller: new AbortController() };
+    activeReply.current = reply;
     setDraft('');
     setPartialReply('');
-    send.mutate({ message, controller });
+    send.mutate({ message, reply });
+  };
+
+  const stop = () => {
+    const reply = activeReply.current;
+    if (reply?.showAll) {
+      reply.showAll();
+    } else {
+      reply?.controller.abort();
+    }
   };
 
   return (
@@ -112,7 +132,7 @@ export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
                 <p>{message.content}</p>
               </article>
             ))}
-            {send.isPending && !send.variables.controller.signal.aborted && (
+            {send.isPending && !send.variables.reply.controller.signal.aborted && (
               <>
                 <article className="message message--user">
                   <strong>You</strong>
@@ -121,7 +141,7 @@ export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
                 <article className="message message--assistant">
                   <strong>{STORE_NAME} Support</strong>
                   {partialReply ? (
-                    <p>{partialReply}</p>
+                    <p aria-live="off">{partialReply}</p>
                   ) : (
                     <div className="reply-dots" role="status">
                       <span className="sr-only">Preparing a reply</span>
@@ -141,7 +161,7 @@ export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
         draft={draft}
         onDraftChange={setDraft}
         onSend={submit}
-        onStop={() => activeReply.current?.abort()}
+        onStop={stop}
         pending={send.isPending}
         disabled={isLoading || !!conversation.error}
         error={sendError ?? undefined}
