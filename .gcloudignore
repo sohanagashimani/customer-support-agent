@@ -10,6 +10,7 @@
 !/client/index.html
 !/client/tsconfig.json
 !/client/vite.config.ts
+!/client/public/
 !/client/src/
 !/server/
 /server/*
