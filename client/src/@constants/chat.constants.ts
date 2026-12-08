@@ -2,6 +2,7 @@ export const MAX_MESSAGE_LENGTH = 2000;
 export const CHAT_QUERY_KEY = ['chat'] as const;
 export const CHAT_STREAM_CONTENT_TYPE = 'application/x-ndjson';
 export const TRANSCRIPT_STALE_TIME_MS = 15_000;
+export const FOLLOW_REPLY_SCROLL_THRESHOLD_PX = 48;
 export const REPLY_REVEAL_INTERVAL_MS = 28;
 export const REPLY_REVEAL_CHARS_PER_TICK = 4;
 export const REPLY_REVEAL_BACKLOG_TICKS = 50;

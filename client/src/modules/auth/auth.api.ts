@@ -14,6 +14,8 @@ export type AuthMode = 'signup' | 'login';
 export const sessionQuery = queryOptions({
   queryKey: SESSION_QUERY_KEY,
   staleTime: SESSION_STALE_TIME_MS,
+  // Route guards read the session without a mounted query observer.
+  gcTime: Infinity,
   queryFn: async ({ signal }) => {
     try {
       return await requestJson<Account>('/auth/me', { signal });

@@ -1,10 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type UIEvent } from 'react';
 
 import { ApiError } from '../../@api/http';
 import { STORE_NAME } from '../../@constants/app.constants';
-import { REPLY_UNAVAILABLE_MESSAGE } from '../../@constants/chat.constants';
+import {
+  FOLLOW_REPLY_SCROLL_THRESHOLD_PX,
+  REPLY_UNAVAILABLE_MESSAGE,
+} from '../../@constants/chat.constants';
 import { sessionQuery } from '../auth/auth.api';
 import { ChatComposer } from './ChatComposer';
 import { ChatWelcome } from './ChatWelcome';
@@ -20,7 +23,9 @@ export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
   const [draft, setDraft] = useState('');
   const [partialReply, setPartialReply] = useState('');
   const activeReply = useRef<ActiveReply | null>(null);
-  const bottom = useRef<HTMLDivElement>(null);
+  const transcriptScroll = useRef<HTMLDivElement>(null);
+  const transcript = useRef<HTMLElement>(null);
+  const followReply = useRef(true);
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const conversation = useQuery(conversationQuery(conversationId));
@@ -77,13 +82,29 @@ export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
       ? send.error.message
       : send.error && REPLY_UNAVAILABLE_MESSAGE;
 
-  useEffect(() => {
-    if (messages?.length || send.isPending) {
-      bottom.current?.scrollIntoView({ block: 'end' });
+  useLayoutEffect(() => {
+    const panel = transcriptScroll.current;
+    const content = transcript.current;
+    if (!panel || !content) {
+      return;
     }
-  }, [messages, partialReply, send.isPending]);
+    const observer = new ResizeObserver(() => {
+      if (followReply.current) {
+        panel.scrollTop = panel.scrollHeight;
+      }
+    });
+    observer.observe(panel);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => () => activeReply.current?.controller.abort(), []);
+
+  const trackTranscriptScroll = ({ currentTarget }: UIEvent<HTMLDivElement>) => {
+    const { scrollHeight, scrollTop, clientHeight } = currentTarget;
+    followReply.current =
+      scrollHeight - scrollTop - clientHeight <= FOLLOW_REPLY_SCROLL_THRESHOLD_PX;
+  };
 
   const submit = (message: string) => {
     if (activeReply.current) {
@@ -91,6 +112,7 @@ export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
     }
     const reply = { controller: new AbortController() };
     activeReply.current = reply;
+    followReply.current = true;
     setDraft('');
     setPartialReply('');
     send.mutate({ message, reply });
@@ -110,8 +132,12 @@ export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
       <header className="chat-header">
         <h1>Store support</h1>
       </header>
-      <div className="chat-scroll">
-        <section className="transcript" aria-label="Messages">
+      <div
+        className="chat-scroll"
+        ref={transcriptScroll}
+        onScroll={trackTranscriptScroll}
+      >
+        <section className="transcript" aria-label="Messages" ref={transcript}>
           {!conversationId && !send.isPending && <ChatWelcome onChoose={setDraft} />}
           {isLoading && (
             <p className="status" role="status">
@@ -154,7 +180,6 @@ export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
               </>
             )}
           </div>
-          <div ref={bottom} />
         </section>
       </div>
       <ChatComposer
