@@ -1,0 +1,13 @@
+{
+  "projects": {},
+  "targets": {
+    "rep-tracker-mvp": {
+      "hosting": {
+        "harbor-supply": [
+          "harbor-supply-support"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}

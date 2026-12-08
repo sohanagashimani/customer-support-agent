@@ -1,0 +1,21 @@
+# Cloud Build only needs the Docker build inputs.
+/*
+!/.dockerignore
+!/Dockerfile
+!/package.json
+!/package-lock.json
+!/client/
+/client/*
+!/client/package.json
+!/client/index.html
+!/client/tsconfig.json
+!/client/vite.config.ts
+!/client/src/
+!/server/
+/server/*
+!/server/package.json
+!/server/tsconfig.json
+!/server/src/
+**/.env*
+**/node_modules/
+**/dist/

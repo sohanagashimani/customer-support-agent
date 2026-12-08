@@ -1,0 +1,9 @@
+export const SESSION_COOKIE_NAME = 'support_session';
+export const HOSTED_SESSION_COOKIE_NAME = '__session';
+export const SESSION_DURATION_SECONDS = 3600;
+export const JWT_ALGORITHM = 'HS256';
+export const BCRYPT_COST = 12;
+export const MIN_PASSWORD_LENGTH = 8;
+export const MAX_PASSWORD_BYTES = 72;
+export const MAX_EMAIL_LENGTH = 254;
+export const MAX_NAME_LENGTH = 100;

@@ -1,0 +1,27 @@
+{
+  "name": "customer-support-agent",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "build": "npm -w client run build && npm -w server run build",
+    "dev:api": "npm -w server run dev",
+    "dev:web": "npm -w client run dev",
+    "start": "npm -w server start",
+    "lint": "eslint client/src server/src",
+    "format:check": "prettier --check client/src server/src eslint.config.js"
+  },
+  "engines": {
+    "node": ">=22.12"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.5",
+    "eslint": "^9.39.5",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.74.0"
+  }
+}
