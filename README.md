@@ -37,7 +37,7 @@ The `harbor-supply` Hosting target keeps deployment scoped to the assessment sit
 
 The `Deploy frontend` and `Deploy backend` workflows run from the Actions tab using **Run workflow** on `main`. The frontend publishes the dedicated Firebase Hosting target. The backend builds a new image and updates the existing Cloud Run service, keeping its runtime configuration and secret references.
 
-Configure Google Cloud Workload Identity Federation for the repository and set the Actions variables `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_FRONTEND_DEPLOYER_SERVICE_ACCOUNT`, and `GCP_BACKEND_DEPLOYER_SERVICE_ACCOUNT`. The workflows use short-lived Google credentials. The application secrets stay in Secret Manager.
+Configure Google Cloud Workload Identity Federation for the repository and set the Actions variables `GCP_WORKLOAD_IDENTITY_PROVIDER`, `GCP_FRONTEND_DEPLOYER_SERVICE_ACCOUNT`, and `GCP_BACKEND_DEPLOYER_SERVICE_ACCOUNT`. The workflows use short-lived Google credentials. The frontend deployer needs Firebase Hosting deployment permissions. The backend deployer needs write access to `harbor-supply-images`, deploy access to `harbor-supply-api`, and permission to use its runtime service account. The application secrets stay in Secret Manager.
 
 Production uses the secure `__session` cookie so Firebase Hosting can forward it to Cloud Run. Set the Atlas URI, production JWT secret, and Gemini key on the Cloud Run service through Secret Manager. Cloud Build reads the root Dockerfile. The `.gcloudignore` file limits its source upload to build inputs.
 

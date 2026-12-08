@@ -26,6 +26,7 @@ jobs:
 
       - run: npm ci
       - run: npm -w client run build
+      - run: npx --yes firebase-tools@15.0.0 --version
 
       - uses: google-github-actions/auth@v3
         with:
