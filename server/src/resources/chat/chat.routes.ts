@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { authenticateJWT } from '../../@middlewares/authentication/authenticateJWT.js';
+import { limitChatRequests } from '../../@middlewares/limitChatRequests.middleware.js';
 import {
   getConversation,
   getHistory,
@@ -12,4 +13,4 @@ chatRoutes.use(authenticateJWT);
 chatRoutes.get('/history', getHistory);
 chatRoutes.get('/history/:id', getConversation);
 chatRoutes.delete('/history/:id', removeConversation);
-chatRoutes.post('/send', postMessage);
+chatRoutes.post('/send', limitChatRequests, postMessage);
