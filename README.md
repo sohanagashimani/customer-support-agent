@@ -14,7 +14,7 @@ An AI customer support chat for a fictional online store. [Live demo](https://ha
 - **Frontend** · React, TypeScript, Vite, TanStack Router and Query, Tailwind CSS
 - **Backend** · Node.js, Express, Zod, express-rate-limit
 - **Data and AI** · MongoDB, Mongoose, Gemini
-- **Local and hosted** · Docker Compose, Firebase Hosting, Cloud Run, MongoDB Atlas, GitHub Actions
+- **Local and hosted** · Docker Compose, Firebase Hosting, Cloud Run, MongoDB Atlas, Google Cloud Secret Manager, GitHub Actions
 
 ## Architecture
 
@@ -23,6 +23,7 @@ flowchart LR
     Web["React app · Firebase Hosting"] <-->|/api| API["Express · Cloud Run"]
     API <-->|Stream replies| AI["Gemini"]
     API <-->|Read and save chats| DB["MongoDB Atlas"]
+    Secrets["Secret Manager"] -->|Runtime secrets| API
 ```
 
 ## Run locally
