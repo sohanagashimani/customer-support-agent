@@ -5,16 +5,22 @@ import {
   findConversation,
   listConversations,
 } from '../../../@dataAccess/conversation.dataAccess.js';
-import { conversationIdSchema, sendMessageSchema } from '../schemas/chat.schema.js';
+import type { ValidatedRequestHandler } from '../../../@middlewares/validator.middleware.js';
+import type { ConversationParams, SendMessage } from '../schemas/chat.schema.js';
 import { sendMessage } from '../services/chat.service.js';
 import { writeEvent } from '../../../@server/writeStreamEvent.js';
+
+type ValidatedChatHandler<Input> = ValidatedRequestHandler<Input, { userId: string }>;
 
 export const getHistory: RequestHandler = async (_req, res) => {
   res.json(await listConversations(res.locals.userId));
 };
 
-export const getConversation: RequestHandler = async (req, res) => {
-  const id = conversationIdSchema.parse(req.params.id);
+export const getConversation: ValidatedChatHandler<ConversationParams> = async (
+  _req,
+  res,
+) => {
+  const { id } = res.locals.input;
   const conversation = await findConversation(res.locals.userId, id);
   if (!conversation) {
     res.status(404).json({ error: 'Conversation not found.' });
@@ -23,8 +29,11 @@ export const getConversation: RequestHandler = async (req, res) => {
   res.json(conversation);
 };
 
-export const removeConversation: RequestHandler = async (req, res) => {
-  const id = conversationIdSchema.parse(req.params.id);
+export const removeConversation: ValidatedChatHandler<ConversationParams> = async (
+  _req,
+  res,
+) => {
+  const { id } = res.locals.input;
   const { deletedCount } = await deleteConversation(res.locals.userId, id);
   if (!deletedCount) {
     res.status(404).json({ error: 'Conversation not found.' });
@@ -33,8 +42,8 @@ export const removeConversation: RequestHandler = async (req, res) => {
   res.sendStatus(204);
 };
 
-export const postMessage: RequestHandler = async (req, res) => {
-  const input = sendMessageSchema.parse(req.body);
+export const postMessage: ValidatedChatHandler<SendMessage> = async (req, res) => {
+  const { input } = res.locals;
   const streaming = req.get('Accept') === CHAT_STREAM_CONTENT_TYPE;
   const abort = new AbortController();
   const cancel = () => abort.abort();
