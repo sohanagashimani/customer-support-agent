@@ -11,7 +11,7 @@ An AI customer support chat for a fictional online store. [Live demo](https://ha
 
 ## Tech stack
 
-- **Frontend** · React, TypeScript, Vite, TanStack Router and Query, Tailwind CSS
+- **Frontend** · React, TypeScript, Vite, TanStack Router and Query, vanilla CSS
 - **Backend** · Node.js, Express, Zod, express-rate-limit
 - **Data and AI** · MongoDB, Mongoose, Gemini
 - **Local and hosted** · Docker Compose, Firebase Hosting, Cloud Run, MongoDB Atlas, Google Cloud Secret Manager, GitHub Actions
