@@ -11,7 +11,7 @@ export const ChatWelcome = ({ onChoose }: { onChoose: (question: string) => void
     </span>
     <h2>{STORE_NAME} Support</h2>
     <p>{STORE_DESCRIPTION}</p>
-    <p>Choose an example or ask your own question about our order policies.</p>
+    <p>Choose an example or ask about our products and order policies.</p>
     <div className="topics" role="group" aria-label="Example support questions">
       {SUPPORT_TOPICS.map(({ id, title, question }) => (
         <Button
