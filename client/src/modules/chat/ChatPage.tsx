@@ -3,13 +3,13 @@ import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useLayoutEffect, useRef, useState, type UIEvent } from 'react';
 
 import { ApiError } from '../../@api/http';
-import { STORE_NAME } from '../../@constants/app.constants';
 import {
   FOLLOW_REPLY_SCROLL_THRESHOLD_PX,
   REPLY_UNAVAILABLE_MESSAGE,
 } from '../../@constants/chat.constants';
 import { sessionQuery } from '../auth/auth.api';
 import { ChatComposer } from './ChatComposer';
+import { ChatMessageHeader } from './ChatMessageHeader';
 import { ChatWelcome } from './ChatWelcome';
 import { conversationQuery, historyQuery, sendMessage } from './chat.api';
 import { createReplyReveal } from './replyReveal';
@@ -152,20 +152,18 @@ export const ChatPage = ({ conversationId }: { conversationId?: string }) => {
           <div className="message-list" role="log" aria-label="Conversation transcript">
             {messages?.map((message, index) => (
               <article key={index} className={`message message--${message.role}`}>
-                <strong>
-                  {message.role === 'user' ? 'You' : `${STORE_NAME} Support`}
-                </strong>
+                <ChatMessageHeader role={message.role} createdAt={message.createdAt} />
                 <p>{message.content}</p>
               </article>
             ))}
             {send.isPending && !send.variables.reply.controller.signal.aborted && (
               <>
                 <article className="message message--user">
-                  <strong>You</strong>
+                  <ChatMessageHeader role="user" />
                   <p>{send.variables.message}</p>
                 </article>
                 <article className="message message--assistant">
-                  <strong>{STORE_NAME} Support</strong>
+                  <ChatMessageHeader role="assistant" />
                   {partialReply ? (
                     <p aria-live="off">{partialReply}</p>
                   ) : (

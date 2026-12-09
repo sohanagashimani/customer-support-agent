@@ -478,6 +478,16 @@ button:disabled {
   font-size: 0.84rem;
   color: var(--accent);
 }
+.message-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.65rem;
+}
+.message-time {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
 .message p {
   margin-top: 0.22rem;
   white-space: pre-wrap;

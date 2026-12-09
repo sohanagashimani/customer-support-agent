@@ -5,6 +5,7 @@ const message = new Schema(
   {
     role: { type: String, enum: MESSAGE_ROLES, required: true },
     content: { type: String, required: true },
+    createdAt: { type: Date },
   },
   { _id: false },
 );

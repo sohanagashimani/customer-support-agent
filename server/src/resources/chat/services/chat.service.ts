@@ -19,6 +19,7 @@ export async function sendMessage(
   { conversationId, message }: SendMessage,
   options: ReplyOptions = {},
 ) {
+  const userMessage = { role: 'user', content: message, createdAt: new Date() } as const;
   const previous = conversationId ? await findConversation(owner, conversationId) : null;
   if (conversationId && !previous) {
     return { outcome: 'missing' } as const;
@@ -27,7 +28,6 @@ export async function sendMessage(
     return { outcome: 'full' } as const;
   }
 
-  const userMessage = { role: 'user', content: message } as const;
   const context = [
     ...(previous?.messages.slice(-MAX_CONTEXT_MESSAGES) ?? []),
     userMessage,
@@ -46,7 +46,7 @@ export async function sendMessage(
     owner,
     conversationId,
     message.slice(0, MAX_CONVERSATION_TITLE_LENGTH),
-    [userMessage, { role: 'assistant', content: reply }],
+    [userMessage, { role: 'assistant', content: reply, createdAt: new Date() }],
   );
   if (conversation) {
     return { outcome: 'saved', conversation } as const;

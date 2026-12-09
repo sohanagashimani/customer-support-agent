@@ -19,13 +19,13 @@ export function deleteConversation(owner: string, id: string) {
   return Conversation.deleteOne({ owner, _id: id });
 }
 
-type Message = { role: 'user' | 'assistant'; content: string };
+type NewMessage = { role: 'user' | 'assistant'; content: string; createdAt: Date };
 
 export function saveTurn(
   owner: string,
   id: string | undefined,
   title: string,
-  messages: Message[],
+  messages: NewMessage[],
 ) {
   if (!id) {
     return Conversation.create({ owner, title, messages });

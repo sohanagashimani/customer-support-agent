@@ -8,7 +8,7 @@ import {
 } from '../../@constants/chat.constants';
 
 export type ConversationSummary = { _id: string; title: string };
-export type Message = { role: 'user' | 'assistant'; content: string };
+export type Message = { role: 'user' | 'assistant'; content: string; createdAt?: string };
 type Conversation = ConversationSummary & { messages: Message[] };
 
 export const historyQuery = queryOptions({
